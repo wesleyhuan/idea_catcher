@@ -5,6 +5,7 @@ import { CAPTURE_TYPES, CONTEXTS, EFFORTS, type Capture, type CaptureStatus } fr
 import type { CapturePatch } from '@/lib/client/captureRepo';
 import { CONTEXT_LABELS, EFFORT_LABELS } from '@/lib/labels';
 import { logger } from '@/lib/logger';
+import { fromLocalInput, toLocalInput } from '@/lib/time';
 
 const log = logger('capture-detail');
 
@@ -25,6 +26,7 @@ export function CaptureDetail({ capture: c, onUpdate, onDelete, specSlot }: Prop
     context: c.context ?? 'anywhere',
     effort: c.effort ?? 'quick',
     next_steps: c.next_steps.join('\n'),
+    remind_at: toLocalInput(c.remind_at),
   });
   const [busy, setBusy] = useState(false);
   const set = (key: keyof typeof draft) =>
@@ -44,6 +46,7 @@ export function CaptureDetail({ capture: c, onUpdate, onDelete, specSlot }: Prop
   const saveEdits = () => run({
     ...draft,
     next_steps: draft.next_steps.split('\n').map((s) => s.trim()).filter(Boolean),
+    remind_at: fromLocalInput(draft.remind_at),
     user_edited: true,
     processing: 'done',
   });
@@ -81,6 +84,27 @@ export function CaptureDetail({ capture: c, onUpdate, onDelete, specSlot }: Prop
         Next steps (one per line)
         <textarea aria-label="Next steps" rows={3} className={field} value={draft.next_steps} onChange={set('next_steps')} />
       </label>
+      <div className="space-y-1 text-sm text-neutral-500">
+        <label className="block">
+          Reminder 提醒時間
+          <div className="flex gap-2">
+            <input aria-label="Reminder" type="datetime-local" className={field}
+              value={draft.remind_at} onChange={set('remind_at')} />
+            {draft.remind_at && (
+              <button type="button" className="shrink-0 rounded-lg border px-2"
+                onClick={() => setDraft({ ...draft, remind_at: '' })}>Clear</button>
+            )}
+          </div>
+        </label>
+        {/* The calendar file is built from the saved time, so it only matches an unchanged draft. */}
+        {c.remind_at && draft.remind_at === toLocalInput(c.remind_at) && (
+          <a href={`/api/captures/${c.id}/calendar`}
+            className="inline-block rounded-lg border border-amber-500 px-3 py-1 text-amber-600">
+            📅 Add to Calendar 加入行事曆
+          </a>
+        )}
+        {draft.remind_at !== toLocalInput(c.remind_at) && <p>Save edits to update the reminder.</p>}
+      </div>
       <details className="text-sm text-neutral-500">
         <summary>Original capture</summary>
         <p className="mt-1 whitespace-pre-wrap">{c.raw_text}</p>

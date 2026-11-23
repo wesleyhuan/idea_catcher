@@ -10,6 +10,13 @@ export const EFFORT_LABELS: Record<CaptureEffort, string> = {
   quick: '< 15m', medium: '< 1h', long: '1h+',
 };
 
+/** e.g. "11/24 15:00" in this device's time zone. */
+export function formatReminder(iso: string): string {
+  return new Date(iso).toLocaleString('zh-TW', {
+    month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+  });
+}
+
 export function timeAgo(iso: string, now = new Date()): string {
   const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000);
   if (minutes < 1) return 'just now';
