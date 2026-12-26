@@ -5,7 +5,7 @@ import { addToOutbox, claimUnowned, itemsFor, listOutbox, removeFromOutbox, type
 import { retryUnprocessed, syncOutbox } from '@/lib/sync';
 import { createClient } from '@/lib/supabase/browser';
 import { makeBrowserCaptureRepo } from '@/lib/client/captureRepo';
-import { postJson } from '@/lib/api';
+import { requestProcessing } from '@/lib/api';
 import { logger } from '@/lib/logger';
 
 const log = logger('sync-provider');
@@ -29,7 +29,7 @@ export function useSync(): SyncState {
   return ctx;
 }
 
-const triggerProcessing = (id: string) => postJson('/api/process', { id }).then(() => undefined);
+const triggerProcessing = requestProcessing;
 
 export function SyncProvider({ children }: { children: ReactNode }) {
   const [outboxItems, setOutboxItems] = useState<OutboxItem[]>([]);

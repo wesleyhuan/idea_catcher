@@ -1,7 +1,7 @@
 'use client';
 
 import type { Capture } from '@/lib/types';
-import { EFFORT_LABELS, TYPE_ICONS, timeAgo } from '@/lib/labels';
+import { EFFORT_LABELS, formatReminder, TYPE_ICONS, timeAgo } from '@/lib/labels';
 
 type Props = { capture: Capture; selected: boolean; onSelect: () => void; onRetry: () => void };
 
@@ -23,6 +23,7 @@ export function CaptureCard({ capture: c, selected, onSelect, onRetry }: Props) 
           )}
         </div>
         <div className="shrink-0 text-right text-xs text-neutral-400">
+          {c.remind_at && <div className="text-amber-600">⏰ {formatReminder(c.remind_at)}</div>}
           {c.effort && <div>{EFFORT_LABELS[c.effort]}</div>}
           <div>{timeAgo(c.captured_at)}</div>
         </div>

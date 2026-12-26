@@ -29,4 +29,6 @@ export type Capture = {
   effort: CaptureEffort | null;
   user_edited: boolean;
   spec_md: string | null;
+  /** When to remind (UTC instant); null = no reminder. */
+  remind_at: string | null;
 };

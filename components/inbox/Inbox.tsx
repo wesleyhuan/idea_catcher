@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/browser';
 import { makeBrowserCaptureRepo, type CapturePatch } from '@/lib/client/captureRepo';
 import { applyFilters, DEFAULT_FILTERS, type Filters } from '@/lib/filters';
-import { postJson } from '@/lib/api';
+import { requestProcessing } from '@/lib/api';
 import type { Capture } from '@/lib/types';
 import { logger } from '@/lib/logger';
 import { FilterBar } from './FilterBar';
@@ -93,7 +93,7 @@ export function Inbox() {
   async function retry(id: string) {
     setError(null);
     try {
-      await postJson('/api/process', { id });
+      await requestProcessing(id);
     } catch (err) {
       log.error('retry failed', { id, err });
       setError(errorMessage(err));

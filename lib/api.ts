@@ -9,6 +9,7 @@ export const API_ERROR_MESSAGES = {
   rate_limited: 'Too many requests. Wait a minute and try again.',
   bad_request: 'The request was invalid.',
   not_found: 'That capture no longer exists.',
+  no_reminder: 'This capture has no reminder time.',
   ai_failed: 'The AI service failed. Try again in a moment.',
   internal_error: 'Something went wrong on the server. Try again.',
 } as const;
@@ -33,4 +34,10 @@ export async function postJson<T>(url: string, body: unknown): Promise<T> {
     throw new Error(apiErrorMessage(data.error, res.status));
   }
   return data as T;
+}
+
+/** Asks the server to organize a capture with AI, in this device's time zone (for "明天下午三點"). */
+export function requestProcessing(id: string): Promise<void> {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return postJson('/api/process', { id, timeZone }).then(() => undefined);
 }

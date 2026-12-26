@@ -4,7 +4,7 @@ import type { OutboxItem } from '@/lib/outbox';
 
 /** Fields the Inbox may change on a capture. */
 export type CapturePatch = Partial<Pick<Capture,
-  'title' | 'summary' | 'type' | 'context' | 'effort' | 'next_steps' | 'status' | 'user_edited' | 'processing'>>;
+  'title' | 'summary' | 'type' | 'context' | 'effort' | 'next_steps' | 'status' | 'user_edited' | 'processing' | 'remind_at'>>;
 
 export type RecentCapture = Pick<Capture, 'id' | 'raw_text' | 'title' | 'type' | 'captured_at'>;
 

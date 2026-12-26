@@ -5,11 +5,15 @@ import { checkRateLimit } from '@/lib/rateLimit';
 import { makeCaptureRepo } from '@/lib/server/captureRepo';
 import { processCapture } from '@/lib/server/processCapture';
 import { logger } from '@/lib/logger';
+import { isValidTimeZone } from '@/lib/time';
 
 // ≥ 2 × per-attempt timeout + backoff (SDK retries timeouts once)
 export const maxDuration = 75;
 const log = logger('api/process');
-const Body = z.object({ id: z.string().uuid() });
+const Body = z.object({
+  id: z.string().uuid(),
+  timeZone: z.string().max(100).refine(isValidTimeZone).optional(),
+});
 
 export async function POST(req: Request) {
   const auth = await requireUser();
@@ -23,7 +27,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = await processCapture(makeCaptureRepo(auth.db), body.data.id);
+    const result = await processCapture(makeCaptureRepo(auth.db), body.data.id, { timeZone: body.data.timeZone });
     log.info('done', { id: body.data.id, outcome: result.outcome });
     if (result.outcome === 'not_found') return jsonError(404, 'not_found');
     if (result.outcome === 'failed') return jsonError(502, 'ai_failed');
